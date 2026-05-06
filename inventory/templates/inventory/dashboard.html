@@ -1,0 +1,297 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - RONNA'S COSMETICS INVENTORY SYSTEM{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="fw-bold" style="font-family: 'Outfit', sans-serif;">Advanced Analytics</h2>
+        <p class="text-muted">Smart insights into your makeup collection and inventory trends.</p>
+    </div>
+</div>
+
+<!-- Key Metrics -->
+<div class="row g-4 mb-5">
+    <div class="col-md-3">
+        <div class="card h-100 border-0 shadow-sm stats-card border-start border-primary border-4">
+            <div class="card-body">
+                <h6 class="text-uppercase text-muted small fw-bold">Total Products</h6>
+                <h2 class="display-6 fw-bold mb-0">{{ total_products }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <a href="{% url 'low_stock_list' %}" class="text-decoration-none h-100">
+            <div class="card h-100 border-0 shadow-sm stats-card border-start border-warning border-4">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-muted small fw-bold">Low Stock Items</h6>
+                    <h2 class="fw-bold mb-0 text-warning" style="font-size: 2.5rem;">{{ low_stock_count }}</h2>
+                    <small class="text-muted">Click to view items &rarr;</small>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 border-0 shadow-sm stats-card border-start border-danger border-4">
+            <div class="card-body">
+                <h6 class="text-uppercase text-muted small fw-bold">Expired Products</h6>
+                <h2 class="display-6 fw-bold mb-0 text-danger">{{ expired_count }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 border-0 shadow-sm stats-card border-start border-info border-4">
+            <div class="card-body">
+                <h6 class="text-uppercase text-muted small fw-bold">Categories</h6>
+                <h2 class="display-6 fw-bold mb-0 text-info">{{ category_count }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 1 -->
+<div class="row g-4 mb-4">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 border-0">
+                <h6 class="mb-0 fw-bold">Stock Level Trends</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="stockTrendChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 border-0">
+                <h6 class="mb-0 fw-bold">Category Distribution</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 2 -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 border-0">
+                <h6 class="mb-0 fw-bold">Upcoming Expirations</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="expiryChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 border-0">
+                <h6 class="mb-0 fw-bold">Monthly Additions</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="additionsChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 border-0">
+                <h6 class="mb-0 fw-bold">Most Used Products</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="mostUsedChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity & Quick Actions -->
+<div class="row g-4 mb-5">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0 fw-bold">Recently Added</h5>
+                <a href="{% url 'product_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Product</th>
+                                <th>Brand</th>
+                                <th>Category</th>
+                                <th>Stock</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in recent_products %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        {% if product.image %}
+                                            <img src="{{ product.image.url }}" alt="" class="rounded me-2" style="width: 32px; height: 32px; object-fit: cover;">
+                                        {% else %}
+                                            <div class="bg-light rounded me-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                                <small class="text-muted">💄</small>
+                                            </div>
+                                        {% endif %}
+                                        <span>{{ product.name }}</span>
+                                    </div>
+                                </td>
+                                <td>{{ product.brand }}</td>
+                                <td><span class="badge border text-dark fw-normal rounded-pill">{{ product.get_category_display }}</span></td>
+                                <td>{{ product.quantity }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">No products found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm bg-dark text-white h-100">
+            <div class="card-body py-4 d-flex flex-column justify-content-center">
+                <h5 class="fw-bold mb-3 text-center">Quick Management</h5>
+                <div class="d-grid gap-3">
+                    <a href="{% url 'product_add' %}" class="btn btn-primary fw-bold py-2">
+                        <span class="me-2">➕</span> Add New Product
+                    </a>
+                    <a href="{% url 'product_export' %}" class="btn btn-outline-light py-2">
+                        <span class="me-2">📥</span> Download CSV Report
+                    </a>
+                    <a href="{% url 'product_list' %}" class="btn btn-outline-secondary py-2 text-white">
+                        <span class="me-2">📦</span> Full Inventory View
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{ stock_trends_data|json_script:"stock-trends-data" }}
+{{ category_dist_data|json_script:"category-dist-data" }}
+{{ expiry_timeline_data|json_script:"expiry-timeline-data" }}
+{{ monthly_additions_data|json_script:"monthly-additions-data" }}
+{{ most_used_data|json_script:"most-used-data" }}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const primaryColor = '#6610f2';
+        const secondaryColor = '#d63384';
+        const infoColor = '#0dcaf0';
+        const warningColor = '#ffc107';
+        const dangerColor = '#dc3545';
+
+        // 1. Stock Trend Chart
+        const trendCtx = document.getElementById('stockTrendChart').getContext('2d');
+        const trendData = JSON.parse(document.getElementById('stock-trends-data').textContent);
+        new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: trendData.labels,
+                datasets: [{
+                    label: 'Total Stock Volume',
+                    data: trendData.data,
+                    borderColor: primaryColor,
+                    backgroundColor: 'rgba(102, 16, 242, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointBackgroundColor: primaryColor
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        // 2. Category Distribution Chart
+        const catCtx = document.getElementById('categoryChart').getContext('2d');
+        const catData = JSON.parse(document.getElementById('category-dist-data').textContent);
+        new Chart(catCtx, {
+            type: 'doughnut',
+            data: {
+                labels: catData.labels,
+                datasets: [{
+                    data: catData.data,
+                    backgroundColor: [primaryColor, secondaryColor, infoColor, warningColor, dangerColor, '#6f42c1', '#fd7e14']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } }
+            }
+        });
+
+        // 3. Expiry Timeline Chart
+        const expiryCtx = document.getElementById('expiryChart').getContext('2d');
+        const expiryData = JSON.parse(document.getElementById('expiry-timeline-data').textContent);
+        new Chart(expiryCtx, {
+            type: 'bar',
+            data: {
+                labels: expiryData.labels,
+                datasets: [{
+                    label: 'Products',
+                    data: expiryData.data,
+                    backgroundColor: [warningColor, '#fd7e14', dangerColor]
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+            }
+        });
+
+        // 4. Monthly Additions Chart
+        const addCtx = document.getElementById('additionsChart').getContext('2d');
+        const addData = JSON.parse(document.getElementById('monthly-additions-data').textContent);
+        new Chart(addCtx, {
+            type: 'bar',
+            data: {
+                labels: addData.labels,
+                datasets: [{
+                    label: 'New Products',
+                    data: addData.data,
+                    backgroundColor: primaryColor
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+            }
+        });
+
+        // 5. Most Used Chart
+        const usedCtx = document.getElementById('mostUsedChart').getContext('2d');
+        const usedData = JSON.parse(document.getElementById('most-used-data').textContent);
+        new Chart(usedCtx, {
+            type: 'bar',
+            data: {
+                labels: usedData.labels,
+                datasets: [{
+                    label: 'Units Used',
+                    data: usedData.data,
+                    backgroundColor: secondaryColor
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } }
+            }
+        });
+    });
+</script>
+{% endblock %}

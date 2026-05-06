@@ -1,0 +1,60 @@
+body {
+    font-family: 'Inter', sans-serif;
+    padding-bottom: 70px;
+}
+
+.stats-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stats-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+}
+
+.navbar-brand {
+    letter-spacing: -0.5px;
+}
+
+.btn-primary {
+    background-color: #6610f2;
+    border-color: #6610f2;
+}
+
+.btn-primary:hover {
+    background-color: #520dc2;
+    border-color: #520dc2;
+}
+
+.table thead th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+}
+
+.badge {
+    font-weight: 600;
+}
+
+/* Custom scrollbar for better aesthetics */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #bbb;
+}
+
+.bg-gradient-primary {
+    color: white;
+}

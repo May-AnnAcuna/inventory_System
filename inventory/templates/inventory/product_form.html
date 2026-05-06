@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ object|yesno:"Edit,Add" }} Product - RONNA'S COSMETICS INVENTORY SYSTEM{% endblock %}
+
+{% block content %}
+<style>
+    .modern-card {
+        border-radius: 20px;
+        overflow: hidden;
+        border: none;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    }
+    .modern-header {
+        background: linear-gradient(45deg, #6610f2, #d63384);
+        color: white;
+        padding: 2rem;
+        border: none;
+    }
+    .form-label {
+        font-family: 'Outfit', sans-serif;
+        color: #495057;
+        margin-bottom: 0.5rem;
+    }
+    .form-control, .form-select {
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        border: 1px solid #dee2e6;
+        transition: all 0.2s ease;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: #d63384;
+        box-shadow: 0 0 0 0.25rem rgba(214, 51, 132, 0.1);
+    }
+    .btn-save {
+        background: linear-gradient(45deg, #6610f2, #d63384);
+        border: none;
+        border-radius: 10px;
+        padding: 0.8rem 2.5rem;
+        font-weight: 600;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-save:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(214, 51, 132, 0.3);
+        color: white;
+    }
+    .btn-cancel {
+        border-radius: 10px;
+        padding: 0.8rem 2rem;
+        font-weight: 600;
+    }
+    .breadcrumb-item a {
+        color: #6c757d;
+        text-decoration: none;
+    }
+    .breadcrumb-item.active {
+        color: #d63384;
+        font-weight: 600;
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-md-9">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb bg-transparent p-0">
+                <li class="breadcrumb-item"><a href="{% url 'product_list' %}">Products</a></li>
+                <li class="breadcrumb-item active">{{ object|yesno:"Edit,Add New" }} Product</li>
+            </ol>
+        </nav>
+
+        <div class="card modern-card mb-5">
+            <div class="card-header modern-header">
+                <h3 class="mb-0 fw-bold" style="font-family: 'Outfit', sans-serif;">
+                    {% if object %}✨ Update Product{% else %}➕ Register New Product{% endif %}
+                </h3>
+                <p class="mb-0 opacity-75 mt-1 small">Fill in the details to manage your makeup collection.</p>
+            </div>
+            <div class="card-body p-5">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">🏷️ Product Name</label>
+                            {{ form.name }}
+                            {% if form.name.errors %}<div class="text-danger small mt-1">{{ form.name.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">🏢 Brand</label>
+                            {{ form.brand }}
+                            {% if form.brand.errors %}<div class="text-danger small mt-1">{{ form.brand.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">📦 Category</label>
+                            {{ form.category }}
+                            {% if form.category.errors %}<div class="text-danger small mt-1">{{ form.category.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">🔢 Quantity</label>
+                            {{ form.quantity }}
+                            {% if form.quantity.errors %}<div class="text-danger small mt-1">{{ form.quantity.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">💰 Price (₱)</label>
+                            {{ form.price }}
+                            {% if form.price.errors %}<div class="text-danger small mt-1">{{ form.price.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">📅 Expiration Date</label>
+                            {{ form.expiration_date }}
+                            {% if form.expiration_date.errors %}<div class="text-danger small mt-1">{{ form.expiration_date.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">📸 Product Image</label>
+                            {{ form.image }}
+                            {% if form.image.errors %}<div class="text-danger small mt-1">{{ form.image.errors }}</div>{% endif %}
+                            
+                            {% if object and object.image %}
+                                <div class="mt-3 p-2 bg-light rounded d-inline-block border">
+                                    <small class="text-muted d-block mb-1 px-1">Current Preview:</small>
+                                    <img src="{{ object.image.url }}" alt="" class="rounded" style="max-width: 120px; max-height: 120px; object-fit: cover;">
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-top d-flex justify-content-between align-items-center">
+                        <a href="{% url 'product_list' %}" class="btn btn-outline-secondary btn-cancel">
+                            &larr; Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary btn-save text-white">
+                            {% if object %}Save Changes{% else %}Create Product{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
