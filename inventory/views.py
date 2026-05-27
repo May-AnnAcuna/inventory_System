@@ -7,7 +7,7 @@ from django.views.generic import ListView, CreateView, UpdateView, DeleteView, T
 from django.urls import reverse_lazy
 from django.db.models import Q, Count, Sum
 from django.db.models.functions import TruncMonth
-from .models import Product, StockTransaction
+from .models import Product, StockTransaction, Order, OrderItem
 from .forms import ProductForm
 from django.utils import timezone
 from datetime import timedelta
@@ -173,3 +173,138 @@ def export_csv(request):
         writer.writerow([product.name, product.brand, product.get_category_display(), product.quantity, product.price, product.expiration_date])
 
     return response
+
+class ShopView(ListView):
+    model = Product
+    template_name = 'inventory/shop.html'
+    context_object_name = 'products'
+
+    def get_queryset(self):
+        # Only show products with quantity > 0
+        return Product.objects.filter(quantity__gt=0).order_by('-date_added')
+
+def get_cart_data(request):
+    cart = request.session.get('cart', {})
+    cart_items = []
+    total_price = 0
+    for product_id, quantity in cart.items():
+        try:
+            product = Product.objects.get(id=product_id)
+            total = product.price * quantity
+            total_price += total
+            cart_items.append({
+                'product': product,
+                'quantity': quantity,
+                'total': total
+            })
+        except Product.DoesNotExist:
+            pass
+    return cart_items, total_price
+
+def cart_view(request):
+    cart_items, total_price = get_cart_data(request)
+    return render(request, 'inventory/cart.html', {'cart_items': cart_items, 'total_price': total_price})
+
+def add_to_cart(request, pk):
+    if request.method == 'POST':
+        product = get_object_or_404(Product, pk=pk)
+        try:
+            quantity_to_buy = int(request.POST.get('quantity', 1))
+        except ValueError:
+            quantity_to_buy = 1
+
+        if quantity_to_buy > 0 and product.quantity >= quantity_to_buy:
+            cart = request.session.get('cart', {})
+            product_id_str = str(product.id)
+            if product_id_str in cart:
+                if product.quantity >= cart[product_id_str] + quantity_to_buy:
+                    cart[product_id_str] += quantity_to_buy
+                    messages.success(request, f'Added {quantity_to_buy} more {product.name} to cart.')
+                else:
+                    messages.error(request, f'Not enough stock to add {quantity_to_buy} more.')
+            else:
+                cart[product_id_str] = quantity_to_buy
+                messages.success(request, f'Added {quantity_to_buy} of {product.name} to cart.')
+            request.session['cart'] = cart
+        else:
+            messages.error(request, 'Invalid quantity or insufficient stock.')
+    return redirect('shop')
+
+def remove_from_cart(request, product_id):
+    cart = request.session.get('cart', {})
+    if str(product_id) in cart:
+        del cart[str(product_id)]
+        request.session['cart'] = cart
+        messages.success(request, 'Item removed from cart.')
+    return redirect('cart')
+
+def checkout_view(request):
+    cart_items, total_price = get_cart_data(request)
+    if not cart_items:
+        messages.error(request, "Your cart is empty.")
+        return redirect('shop')
+        
+    if request.method == 'POST':
+        name = request.POST.get('name')
+        contact = request.POST.get('contact')
+        
+        if not name or not contact:
+            messages.error(request, "Please provide your name and contact info.")
+            return redirect('checkout')
+            
+        # Create Order
+        order = Order.objects.create(
+            customer_name=name,
+            customer_contact=contact,
+            total_price=total_price
+        )
+        
+        # Create Order Items and deduct stock
+        for item in cart_items:
+            product = item['product']
+            quantity = item['quantity']
+            
+            OrderItem.objects.create(
+                order=order,
+                product=product,
+                quantity=quantity,
+                price_at_purchase=product.price
+            )
+            
+            product.quantity -= quantity
+            product.save()
+            
+            StockTransaction.objects.create(
+                product=product,
+                quantity=-quantity,
+                transaction_type='usage'
+            )
+            
+        request.session['cart'] = {}
+        messages.success(request, f"Order #{order.id} placed successfully!")
+        return redirect('shop')
+        
+    return render(request, 'inventory/checkout.html', {'cart_items': cart_items, 'total_price': total_price})
+
+class OrderListView(StaffRequiredMixin, ListView):
+    model = Order
+    template_name = 'inventory/order_list.html'
+    context_object_name = 'orders'
+    ordering = ['-created_at']
+
+@user_passes_test(admin_check)
+def delete_order(request, pk):
+    if request.method == 'POST':
+        order = get_object_or_404(Order, pk=pk)
+        
+        # Note: If we want to restore stock, we could do it here before deleting
+        # but for simplicity and standard accounting, we'll just delete the record.
+        # Restoring stock:
+        # for item in order.items.all():
+        #     if item.product:
+        #         item.product.quantity += item.quantity
+        #         item.product.save()
+                
+        order.delete()
+        messages.success(request, f'Order #{pk} has been successfully deleted.')
+    return redirect('admin_orders')

@@ -15,18 +15,21 @@
 <body class="bg-light">
 
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
-        <div class="container {% if not user.is_authenticated %}justify-content-center{% endif %}">
-            <a class="navbar-brand fw-bold {% if not user.is_authenticated %}text-center w-100 me-0{% endif %}" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}/{% endif %}" style="font-family: 'Outfit', sans-serif;">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{% url 'shop' %}" style="font-family: 'Outfit', sans-serif;">
                 💄 RONNA'S COSMETICS INVENTORY SYSTEM
             </a>
-            {% if user.is_authenticated %}
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
+                    {% if user.is_authenticated %}
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_orders' %}">Orders</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'product_list' %}">Products</a>
@@ -44,7 +47,26 @@
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'product_add' %}">Add Product</a>
                     </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'shop' %}">Shop</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link position-relative me-3" href="{% url 'cart' %}">
+                            🛒 Cart
+                            {% if cart_item_count > 0 %}
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
+                                    {{ cart_item_count }}
+                                </span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'login' %}">Login</a>
+                    </li>
+                    {% endif %}
                 </ul>
+                {% if user.is_authenticated %}
                 <div class="d-flex align-items-center text-white">
                     <span class="me-3 mt-1 small">Hi, {{ user.username }}</span>
                     <form action="{% url 'logout' %}" method="post" class="m-0">
@@ -52,8 +74,8 @@
                         <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
                     </form>
                 </div>
+                {% endif %}
             </div>
-            {% endif %}
         </div>
     </nav>
 

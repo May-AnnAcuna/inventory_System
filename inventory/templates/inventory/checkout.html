@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout - RONNA'S COSMETICS{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0 rounded-4 mb-4">
+                <div class="card-body p-4">
+                    <h3 class="fw-bold mb-4" style="font-family: 'Outfit', sans-serif;">Checkout Details</h3>
+                    <form action="{% url 'checkout' %}" method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="name" class="form-label fw-bold">Full Name</label>
+                            <input type="text" class="form-control" id="name" name="name" required placeholder="Juan Dela Cruz">
+                        </div>
+                        <div class="mb-4">
+                            <label for="contact" class="form-label fw-bold">Contact Info / Address</label>
+                            <textarea class="form-control" id="contact" name="contact" rows="3" required placeholder="09123456789, Metro Manila"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold">Place Order (₱{{ total_price }})</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4 bg-light">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Order Summary</h5>
+                    <hr>
+                    {% for item in cart_items %}
+                    <div class="d-flex justify-content-between mb-2 small">
+                        <span>{{ item.quantity }}x {{ item.product.name }}</span>
+                        <span>₱{{ item.total }}</span>
+                    </div>
+                    {% endfor %}
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold fs-5 text-success">
+                        <span>Total</span>
+                        <span>₱{{ total_price }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
